@@ -65,16 +65,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="shrink-0">
-          <button
-            type="button"
-            onClick={onPrimaryAction}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {currentView === 'PLAYING' ? '結果を見る' : 'すぐに出題'}
-          </button>
-        </div>
+        {/* Zone 3: Single primary action (only during active play) */}
+        {currentView === 'PLAYING' && (
+          <div className="shrink-0">
+            <button
+              type="button"
+              onClick={onPrimaryAction}
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              結果を見る
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Compact mobile nav row */}
