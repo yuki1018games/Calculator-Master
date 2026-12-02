@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, Lightbulb } from 'lucide-react';
 import { MathProblem } from '../types/math';
+import { userAnswerToMathText } from '../utils/mathFormat';
 import { MathText } from './MathText';
 
 interface ExplanationPanelProps {
@@ -38,7 +39,9 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
               {!userAnswer.trim() ? (
                 <span>未解答 / パス</span>
               ) : (
-                <span className="font-mono-tabular">{userAnswer}</span>
+                <span className="font-mono-tabular">
+                  <MathText text={userAnswerToMathText(userAnswer)} />
+                </span>
               )}
             </div>
           </div>

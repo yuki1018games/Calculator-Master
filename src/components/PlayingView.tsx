@@ -16,6 +16,7 @@ import {
 import { AnsweredRecord, GameConfig, MathProblem } from '../types/math';
 import { checkUserAnswer } from '../utils/answerCheck';
 import { MathDiagram } from './MathDiagram';
+import { MathInput, RootSlotIcon } from './MathInput';
 import { MathText } from './MathText';
 import { ExplanationPanel } from './ExplanationPanel';
 
@@ -58,6 +59,7 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
   onFinishEarly,
 }) => {
   const [inputValue, setInputValue] = useState('');
+  const [cursor, setCursor] = useState(0);
   const [hasAnswered, setHasAnswered] = useState(false);
   const [wasCorrect, setWasCorrect] = useState(false);
   const [showCorrectExplanation, setShowCorrectExplanation] = useState(false);
@@ -67,6 +69,7 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
   // Reset local state when problem changes
   useEffect(() => {
     setInputValue('');
+    setCursor(0);
     setHasAnswered(false);
     setWasCorrect(false);
     setShowCorrectExplanation(false);
@@ -130,6 +133,7 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
   const handleSkip = () => {
     if (hasAnswered) return;
     setInputValue('');
+    setCursor(0);
     setHasAnswered(true);
     setWasCorrect(false);
     onSubmitAnswer('', false, elapsedSec);
@@ -138,43 +142,41 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
   const handleInsertSymbol = (sym: string) => {
     if (hasAnswered) return;
     const el = inputRef.current;
-    if (!el) {
-      setInputValue((prev) => prev + sym);
-      return;
-    }
-    const start = el.selectionStart ?? inputValue.length;
-    const end = el.selectionEnd ?? inputValue.length;
-    const next = inputValue.slice(0, start) + sym + inputValue.slice(end);
+    const start = Math.max(0, Math.min(cursor, inputValue.length));
+    const next = inputValue.slice(0, start) + sym + inputValue.slice(start);
+    const nextCursor = start + sym.length;
     setInputValue(next);
+    setCursor(nextCursor);
     window.requestAnimationFrame(() => {
-      el.focus();
-      const cursor = start + sym.length;
-      el.setSelectionRange(cursor, cursor);
+      if (el) {
+        el.focus();
+        try {
+          el.setSelectionRange(nextCursor, nextCursor);
+        } catch {
+          // ignore
+        }
+      }
     });
   };
 
   const handleBackspace = () => {
     if (hasAnswered) return;
     const el = inputRef.current;
-    if (!el) {
-      setInputValue((prev) => prev.slice(0, -1));
-      return;
-    }
-    const start = el.selectionStart ?? inputValue.length;
-    const end = el.selectionEnd ?? inputValue.length;
-    if (start !== end) {
-      const next = inputValue.slice(0, start) + inputValue.slice(end);
-      setInputValue(next);
-      window.requestAnimationFrame(() => {
-        el.focus();
-        el.setSelectionRange(start, start);
-      });
-    } else if (start > 0) {
+    const start = Math.max(0, Math.min(cursor, inputValue.length));
+    if (start > 0) {
       const next = inputValue.slice(0, start - 1) + inputValue.slice(start);
+      const nextCursor = start - 1;
       setInputValue(next);
+      setCursor(nextCursor);
       window.requestAnimationFrame(() => {
-        el.focus();
-        el.setSelectionRange(start - 1, start - 1);
+        if (el) {
+          el.focus();
+          try {
+            el.setSelectionRange(nextCursor, nextCursor);
+          } catch {
+            // ignore
+          }
+        }
       });
     }
   };
@@ -182,6 +184,7 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
   const handleClear = () => {
     if (hasAnswered) return;
     setInputValue('');
+    setCursor(0);
     window.requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
@@ -322,27 +325,25 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
               答えを入力してください
             </label>
             {problem.answerHint && (
-              <span className="text-xs text-slate-500">{problem.answerHint}</span>
+              <span className="text-xs text-slate-500">
+                <MathText text={problem.answerHint} />
+              </span>
             )}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              ref={inputRef}
+            <MathInput
               id="math-answer-input"
-              type="text"
+              inputRef={inputRef}
               value={inputValue}
+              cursor={cursor}
               disabled={hasAnswered}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="ここに答えを入力（例: 12, 3/4, 2√3）"
-              autoComplete="off"
-              className={`flex-1 min-h-[52px] px-4 py-3 text-lg sm:text-xl font-mono-tabular rounded-xl border outline-none transition-colors ${
-                hasAnswered
-                  ? wasCorrect
-                    ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
-                    : 'bg-red-50 border-red-600 text-red-950'
-                  : 'bg-white border-slate-300 text-slate-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15'
-              }`}
+              wasCorrect={wasCorrect}
+              onChangeValue={(nextVal, nextCursor) => {
+                setInputValue(nextVal);
+                setCursor(nextCursor);
+              }}
+              onChangeCursor={setCursor}
             />
 
             {!hasAnswered && (
@@ -428,9 +429,10 @@ export const PlayingView: React.FC<PlayingViewProps> = ({
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => handleInsertSymbol(sym)}
-                      className="h-11 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800 active:scale-[0.97] font-mono-tabular text-sm font-semibold text-slate-700 transition-all cursor-pointer"
+                      aria-label={sym === '√' ? 'ルート（√）' : sym}
+                      className="h-11 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800 active:scale-[0.97] font-mono-tabular text-sm font-semibold text-slate-700 transition-all cursor-pointer flex items-center justify-center"
                     >
-                      {sym}
+                      {sym === '√' ? <RootSlotIcon /> : sym}
                     </button>
                   ))}
                 </div>

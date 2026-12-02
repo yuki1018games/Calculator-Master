@@ -374,7 +374,7 @@ function genSqrtCalc(difficulty: Difficulty): MathProblem {
     question: `次の式を計算せよ。\n$${term1} + ${term2} ${opStr} ${term3}$`,
     answerDisplay: `$${netCoeff}\\sqrt{${basePrime}}$`,
     acceptedAnswers: [`${netCoeff}√${basePrime}`],
-    answerHint: `例: 5√2（下の √ ボタンが使えます）`,
+    answerHint: `例: $5\\sqrt{2}$（下の √ ボタンが使えます）`,
     explanation: {
       formula: `$\\sqrt{a^2 b} = a\\sqrt{b} \\quad / \\quad \\frac{k}{\\sqrt{p}} = \\frac{k\\sqrt{p}}{p}$`,
       steps: [
@@ -668,7 +668,7 @@ function genQuadraticFormula(difficulty: Difficulty): MathProblem {
     question: `二次方程式 $${eqStr}$ を解け。`,
     answerDisplay: `$x = \\frac{${-b} \\pm \\sqrt{${D}}}{2}$`,
     acceptedAnswers: [`x=(${-b}±√${D})/2`, `(${-b}±√${D})/2`],
-    answerHint: `例: (-3±√13)/2（± と √ ボタンが使えます）`,
+    answerHint: `例: $(-3\\pm\\sqrt{13})/2$（± と √ ボタンが使えます）`,
     explanation: {
       formula: `$ax^2 + bx + c = 0 \\implies x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$`,
       steps: [
@@ -921,7 +921,7 @@ function genBasicSqrtSimple(): MathProblem {
     question: `次の計算をせよ。\n$\\sqrt{${a}} + ${bTerm}$`,
     answerDisplay: `$${ansCoeff}\\sqrt{${p}}$`,
     acceptedAnswers: [`${ansCoeff}√${p}`],
-    answerHint: `例: 5√2（下の √ ボタンが使えます）`,
+    answerHint: `例: $5\\sqrt{2}$（下の √ ボタンが使えます）`,
     explanation: {
       formula: `$\\sqrt{a^2 b} = a\\sqrt{b}$ に直してから同類項をまとめる`,
       steps: [
