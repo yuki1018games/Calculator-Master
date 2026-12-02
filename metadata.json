@@ -1,0 +1,6 @@
+{
+  "name": "高校入試 数学チャレンジ",
+  "description": "高校入試レベルの数学問題がランダムに出題される学習ゲーム。図形やグラフの図解付きで、間違えた問題の丁寧なステップ解説と復習ノート機能を搭載。",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
